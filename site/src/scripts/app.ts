@@ -403,20 +403,24 @@ onDay(drawR2);
 
 // ---------- step 5 ----------
 const FTX = [indexOf(S.start, "2022-10-15"), indexOf(S.start, "2022-12-31")];
+// GARCH forecasts for the same window come from notebook 04, cell 6 (they need maximum-likelihood fits).
+const garchFtx = (pre.garchFtx as { start: string; var: number[] }).var.map((v) => Math.sqrt(v * 365));
 let ewLam = ew97;
 const qRollVal = qlike(S, roll, "2022", "2023"), qRollTest = qlike(S, roll, "2024", "2025-12-30");
 function drawVol() {
   ewLam = state.lam === 0.97 ? ew97 : ewmaVar(S, state.lam);
   const ann = (v: (number | null)[]) => v.slice(FTX[0], FTX[1] + 1).map((x) => (x == null ? null : Math.sqrt(x * 365)));
   lineChart(plotEl("ftx"), {
-    x0: FTX[0], lines: [{ y: ann(roll), color: "var(--rust)" }, { y: ann(ewLam), color: "var(--blue)", width: 2 }],
+    x0: FTX[0], lines: [{ y: ann(roll), color: "var(--rust)" }, { y: ann(ewLam), color: "var(--blue)", width: 2 }, { y: garchFtx, color: "var(--purple)", width: 1.6, dash: "5 4" }],
     height: 240, ticks: "months", yFmt: (v) => pct(v, 0), marker: state.day, yMin: 0,
   });
   const qv = qlike(S, ewLam, "2022", "2023"), qt = qlike(S, ewLam, "2024", "2025-12-30");
   out("s5-qlike").innerHTML =
     `<thead><tr><th>Average QLIKE (lower is better)</th><th>Validation 2022–23</th><th>Test 2024–25</th></tr></thead><tbody>` +
     `<tr><td>30-day rolling</td><td>${num(qRollVal)}</td><td>${num(qRollTest)}</td></tr>` +
-    `<tr><td>EWMA, λ = ${state.lam.toFixed(2)}</td><td>${num(qv)}</td><td>${num(qt)}</td></tr></tbody>`;
+    `<tr><td>EWMA, λ = ${state.lam.toFixed(2)}</td><td>${num(qv)}</td><td>${num(qt)}</td></tr>` +
+    // GARCH needs maximum-likelihood fits, so its scores come from notebook 04, cell 6, not the browser.
+    `<tr><td>GARCH(1,1), refit monthly*</td><td>${num(-6.1367)}</td><td>${num(-6.4065)}</td></tr></tbody>`;
   $("#lam-out").textContent = state.lam.toFixed(2);
   out("lam-legend").textContent = state.lam.toFixed(2);
 }

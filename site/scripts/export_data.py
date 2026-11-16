@@ -105,7 +105,12 @@ def export_precomputed(btc):
         t = sm.OLS(f, np.ones(len(f))).fit(cov_type="HAC", cov_kwds={"maxlags": 30}).tvalues.iloc[0]
         return round(float((1 - (em**2).sum() / (eb**2).sum()) * 100), 3), round(float(t), 2)
 
+    # GARCH(1,1) forecasts from 04_volatility cell 6 (the robustness check), FTX window only.
+    garch = pd.read_csv(ROOT / "data_clean" / "garch_forecasts.csv", index_col=0, parse_dates=True)["garch"]
+    g = garch.loc["2022-10-15":"2022-12-31"]
+
     pre = {
+        "garchFtx": {"start": g.index[0].strftime("%Y-%m-%d"), "var": [round(float(v), 9) for v in g]},
         "momentum": {"aligned": fit(True), "lookahead": fit(False)},
         "oos": {
             "start": oos.index[0].strftime("%Y-%m-%d"),

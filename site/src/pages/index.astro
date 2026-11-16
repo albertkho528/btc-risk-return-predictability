@@ -182,7 +182,7 @@ const presets = [
           <div class="step-head">
             <p class="where">Step 5 of 7, notebook 04_volatility</p>
             <h2 id="h-5">Volatility forecasts</h2>
-            <p class="lead">Two ways to forecast tomorrow's risk: the average of the last 30 squared returns, or EWMA, which keeps most of yesterday's estimate and mixes in today's news. QLIKE scores each forecast; lower is better.</p>
+            <p class="lead">Two ways to forecast tomorrow's risk: the average of the last 30 squared returns, or EWMA, which keeps most of yesterday's estimate and mixes in today's news. QLIKE scores each forecast; lower is better. A GARCH model is added as a check.</p>
           </div>
           <div class="demo">
             <div class="controls">
@@ -193,15 +193,16 @@ const presets = [
             </div>
             <p class="demo-title">Forecast volatility around the FTX collapse, annualised</p>
             <div class="plot" data-plot="ftx"></div>
-            <div class="legend"><span><i style="background: var(--rust)"></i>30-day rolling</span><span><i style="background: var(--blue)"></i>EWMA, λ = <span data-out="lam-legend">0.97</span></span></div>
+            <div class="legend"><span><i style="background: var(--rust)"></i>30-day rolling</span><span><i style="background: var(--blue)"></i>EWMA, λ = <span data-out="lam-legend">0.97</span></span><span><i style="background: var(--purple)"></i>GARCH(1,1), dashed*</span></div>
             <div class="table-wrap"><table class="data" data-out="s5-qlike"></table></div>
             <p class="note">The notebook chose λ = 0.97 on the validation years, then tested it once on 2024–25: Diebold–Mariano t = 2.45, so EWMA is the better forecast.</p>
+            <p class="note">* Added afterwards as a robustness check (cell 6), with scores taken from the notebook. GARCH is no better than EWMA (Diebold–Mariano t = 0.17). Its fitted α + β ≈ 1 gives it the same structure as EWMA, but around FTX it jumps higher and fades faster, because it weights the newest shock more (α = 0.07 against 0.03).</p>
           </div>
           <div class="demo">
             <p class="demo-title">The EWMA update on the selected day</p>
             <p class="sentence" data-out="s5-calc"></p>
           </div>
-          <NotebookView nb="04_volatility" cells={[1, 2, 3, 4, 5]} step={5} first={[2, 7]} />
+          <NotebookView nb="04_volatility" cells={[1, 2, 3, 4, 5, 6]} step={5} first={[2, 7]} />
         </section>
 
         <!-- 6 -->
