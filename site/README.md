@@ -18,11 +18,11 @@ Built with [Astro](https://astro.build) as a fully static site: no server, no tr
 
 ## Run it on your own computer
 
-Needs Node.js 20 or newer.
+Use Node.js 24 LTS.
 
 ```bash
 cd site
-npm install
+npm ci
 npm run dev          # opens a live preview at http://localhost:4321
 npm run build        # writes the finished site to site/dist
 npm run preview      # serves site/dist
@@ -62,3 +62,10 @@ This rewrites `src/data/*.json` and the chart images in `public/nb/`. Line expla
 ## Deploying
 
 On [Vercel](https://vercel.com): import the GitHub repository, set **Root Directory** to `site`, keep the detected Astro settings, and deploy. Every push to `main` redeploys the site.
+
+
+## Maintenance runbook
+
+- Update website dependencies in a branch, keeping the lockfile. From `site/` run `npm ci && npm run check-numbers && npm run build`. Compare the production preview to the candidate commit, not just a green build label.
+- On the preview, select a date in Step 4 and use a Step 5 volatility slider. Confirm code explanations open and charts update. After release, check the same path on the canonical [Code Explorer](https://btc-risk-return-predictability.vercel.app/).
+- For a website regression, use Vercel Instant Rollback to select the last verified deployment and then revert or repair the Git source before the next deployment. If published numbers change, stop and trace the generated data back to the notebooks; do not treat that as a routine website update.
